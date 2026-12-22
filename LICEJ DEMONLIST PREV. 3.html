@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#09090b">
+    <title>Custom Demon List</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono for IDs/Ranks -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        accent: 'var(--accent-color)',
+                        'accent-glow': 'var(--accent-glow)',
+                        surface: {
+                            950: '#09090b',
+                            900: '#121215',
+                            800: '#18181c',
+                            700: '#27272e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --accent-color: #a855f7;
+            --accent-glow: rgba(168, 85, 247, 0.25);
+        }
+
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            overflow-x: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Subtle background grid pattern */
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272e;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+
+        /* Dynamic Accent Utilities */
+        .accent-border {
+            border-color: var(--accent-color);
+        }
+        .accent-bg {
+            background-color: var(--accent-color);
+        }
+        .accent-text {
+            color: var(--accent-color);
+        }
+        .accent-shadow {
+            box-shadow: 0 0 24px -4px var(--accent-glow);
+        }
+        .accent-ring:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--accent-color);
+        }
+
+        /* Drag and Drop visual cues */
+        .dragging {
+            opacity: 0.4;
+            transform: scale(0.98);
+        }
+        .drag-over {
+            border-top: 3px solid var(--accent-color) !important;
+        }
+
+        /* Smooth Card Hover */
+        .level-card {
+            transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .level-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5), 0 0 20px -6px var(--accent-glow);
+        }
+        .edit-mode-badge {
+            animation: pulse-border 2s infinite;
+        }
+        @keyframes pulse-border {
+            0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow); }
+            50% { box-shadow: 0 0 0 6px transparent; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-grid selection:bg-purple-500/30 selection:text-white">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-40 border-b border-zinc-800/80 bg-surface-950/85 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between py-3 gap-4">
+                <!-- Brand / Title -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('list')">
+                    <div class="w-10 h-10 rounded-xl accent-bg flex items-center justify-center shadow-lg accent-shadow shrink-0">
+                        <!-- Demon Icon SVG -->
+                        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2L15 8L21 6L18 13C18 17.5 15.3 21 12 21C8.7 21 6 17.5 6 13L3 6L9 8L12 2Z"/>
+                            <circle cx="9.5" cy="13" r="1" fill="currentColor"/>
+                            <circle cx="14.5" cy="13" r="1" fill="currentColor"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 id="header-title" class="text-lg sm:text-xl font-black tracking-tight text-white leading-tight">
+                            School Demonlist
+                        </h1>
+                        <p id="header-subtitle" class="text-xs text-zinc-400 font-medium">
+                            Every demon completed in our school
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="flex items-center gap-1 bg-surface-900 p-1 rounded-xl border border-zinc-800">
+                    <button id="tab-list" onclick="switchTab('list')" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-white bg-zinc-800 shadow-sm">
+                        Demon List
+                    </button>
+                    <button id="tab-leaderboard" onclick="switchTab('leaderboard')" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-zinc-400 hover:text-white">
+                        Leaderboard
+                    </button>
+                </nav>
+
+                <!-- Edit Mode Toggle & Quick Actions -->
+                <div class="flex items-center gap-2">
+                    <button id="btn-toggle-edit" onclick="toggleEditMode()" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold border transition-all cursor-pointer bg-surface-900 border-zinc-700 text-zinc-200 hover:border-zinc-500">
+                        <svg id="edit-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+                        <span id="edit-mode-label">Edit Mode</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Mode Toolbar (Visible only when Edit Mode is ON) -->
+        <div id="edit-toolbar" class="hidden border-t border-zinc-800/80 bg-surface-900/95">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        Editor Active
+                    </span>
+                    <span id="cloud-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-zinc-800/80 text-zinc-400 border-zinc-700">
+                        <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
+                        <span id="cloud-status-text">Connecting...</span>
+                    </span>
+                    <button onclick="openLevelFormModal()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold text-white accent-bg hover:brightness-110 transition-all shadow">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Add New Level
+                    </button>
+                    <button onclick="openSettingsModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-800 text-zinc-200 border border-zinc-700 hover:bg-zinc-700 transition-all">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        Site Settings
+                    </button>
+                </div>
+
+                <!-- Data Export / Import / Reset -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="exportDataJSON()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-800 text-zinc-200 border border-zinc-700 hover:bg-zinc-700 transition-all">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Export JSON
+                    </button>
+                    <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-800 text-zinc-200 border border-zinc-700 hover:bg-zinc-700 transition-all cursor-pointer">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        Import JSON
+                        <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importDataJSON(event)">
+                    </label>
+                    <button onclick="openConfirmResetModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 transition-all">
+                        Clear All
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- VIEW 1: DEMON LIST -->
+        <section id="view-list" class="space-y-6">
+            <!-- Hero Stats & Search Bar -->
+            <div class="space-y-3 bg-surface-900/70 border border-zinc-800/80 rounded-2xl p-4 sm:p-5 backdrop-blur-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="relative flex-1 max-w-xl">
+                        <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input 
+                            type="text" 
+                            id="search-input" 
+                            oninput="renderDemonList()" 
+                            placeholder="Search by level name, creator, first victor, or ID..." 
+                            class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white placeholder-zinc-500 accent-ring transition-all"
+                        >
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="px-3.5 py-2 rounded-xl bg-surface-950 border border-zinc-800 text-xs font-mono text-zinc-400">
+                            Total: <span id="stat-total-levels" class="text-white font-bold">0</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Difficulty Filter Pills -->
+                <div id="difficulty-filters" class="flex flex-wrap items-center gap-2 pt-1">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- Reorder Hint in Edit Mode -->
+            <div id="edit-hint-banner" class="hidden flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-surface-900 border border-dashed border-zinc-700 text-xs text-zinc-300">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 accent-text shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+                    <span><strong>Placement Controls:</strong> Drag & drop any level card, use the Up/Down arrows, or type an exact rank # to move it instantly.</span>
+                </div>
+            </div>
+
+            <!-- Levels List Container -->
+            <div id="levels-container" class="space-y-4">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden text-center py-20 px-6 bg-surface-900/60 border border-dashed border-zinc-700 rounded-2xl">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl accent-bg/15 border border-zinc-700 flex items-center justify-center accent-text">
+                    <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L15 8L21 6L18 13C18 17.5 15.3 21 12 21C8.7 21 6 17.5 6 13L3 6L9 8L12 2Z"/>
+                        <circle cx="9.5" cy="13" r="1" fill="currentColor"/>
+                        <circle cx="14.5" cy="13" r="1" fill="currentColor"/>
+                    </svg>
+                </div>
+                <h3 id="empty-state-title" class="text-xl font-black text-white">Your School Demonlist is empty</h3>
+                <p id="empty-state-desc" class="text-sm text-zinc-400 mt-1.5 max-w-md mx-auto">Add every Easy, Medium, Hard, Insane, and Extreme Demon completed in your school and rank them in any order.</p>
+                <button id="empty-state-btn" onclick="startAddingFirstLevel()" class="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white accent-bg hover:brightness-110 transition-all shadow-lg accent-shadow">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Add Your First Level
+                </button>
+            </div>
+        </section>
+
+        <!-- VIEW 2: LEADERBOARD -->
+        <section id="view-leaderboard" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface-900/70 border border-zinc-800/80 rounded-2xl p-5 backdrop-blur-sm">
+                <div>
+                    <h2 class="text-2xl font-black text-white tracking-tight">Player Leaderboard</h2>
+                    <p class="text-sm text-zinc-400 mt-1">Automatically calculated from verified levels and 100% records.</p>
+                </div>
+                <div class="px-4 py-2 rounded-xl bg-surface-950 border border-zinc-800 text-xs font-mono text-zinc-400">
+                    Players: <span id="stat-total-players" class="text-white font-bold">0</span>
+                </div>
+            </div>
+
+            <div class="bg-surface-900/90 border border-zinc-800 rounded-2xl overflow-hidden shadow-xl">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-surface-950 text-xs uppercase tracking-wider text-zinc-500 border-b border-zinc-800">
+                            <tr>
+                                <th class="py-3.5 px-4 font-semibold w-20">Rank</th>
+                                <th class="py-3.5 px-4 font-semibold">Player</th>
+                                <th class="py-3.5 px-4 font-semibold text-right">Points</th>
+                                <th class="py-3.5 px-4 font-semibold text-center">First Victors</th>
+                                <th class="py-3.5 px-4 font-semibold text-center">100% Records</th>
+                                <th class="py-3.5 px-4 font-semibold">Hardest</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-body" class="divide-y divide-zinc-800/60">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-zinc-800/80 bg-surface-950/80 py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p id="footer-text" class="text-xs text-zinc-500 font-medium">
+                School Demonlist Template • All data saved locally in your browser.
+            </p>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- 1. Level Detail Modal -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm overflow-y-auto ios-scroll">
+        <div class="relative w-full max-w-3xl bg-surface-900 border border-zinc-700 rounded-2xl shadow-2xl p-5 sm:p-8 my-6 max-h-[88dvh] overflow-y-auto ios-scroll">
+            <button onclick="closeDetailModal()" class="absolute top-4 right-4 p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <div id="detail-modal-content">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Add / Edit Level Form Modal -->
+    <div id="level-form-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm overflow-y-auto ios-scroll">
+        <div class="relative w-full max-w-2xl bg-surface-900 border border-zinc-700 rounded-2xl shadow-2xl p-5 sm:p-8 my-6 max-h-[88dvh] overflow-y-auto ios-scroll">
+            <div class="flex items-center justify-between mb-6">
+                <h3 id="level-form-title" class="text-xl font-black text-white">Add New Level</h3>
+                <button type="button" onclick="closeLevelFormModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            
+            <form id="level-form" onsubmit="saveLevelForm(event)" class="space-y-4">
+                <input type="hidden" id="form-level-id-internal">
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-400 mb-1">Level Name *</label>
+                        <input type="text" id="form-name" required placeholder="e.g., Tidal Wave" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white accent-ring">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-400 mb-1">Target Rank # (Placement)</label>
+                        <input type="number" id="form-rank" min="1" placeholder="e.g., 1" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white font-mono accent-ring">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-400 mb-1">Creator / Publisher</label>
+                        <input type="text" id="form-creator" placeholder="e.g., RobTop or player name" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white accent-ring">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-400 mb-1">Verifier / First Victor in School</label>
+                        <input type="text" id="form-verifier" placeholder="e.g., Alex" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white accent-ring">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-400 mb-1">GD Level ID</label>
+                        <input type="text" id="form-gd-id" placeholder="e.g., 10565740" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white font-mono accent-ring">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-400 mb-1">Demon Difficulty *</label>
+                        <select id="form-tier" required class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white accent-ring">
+                            <option value="Easy Demon">Easy Demon</option>
+                            <option value="Medium Demon">Medium Demon</option>
+                            <option value="Hard Demon">Hard Demon</option>
+                            <option value="Insane Demon">Insane Demon</option>
+                            <option value="Extreme Demon">Extreme Demon</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-400 mb-1">Custom Points (Optional)</label>
+                        <input type="number" step="0.01" id="form-points" placeholder="Auto-calc" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white font-mono accent-ring">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Thumbnail Image URL (Optional)</label>
+                    <input type="url" id="form-thumbnail" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white accent-ring">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Video URL (YouTube link)</label>
+                    <input type="url" id="form-video" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white accent-ring">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Description</label>
+                    <textarea id="form-description" rows="3" placeholder="Brief history, gameplay style, or notes about this level..." class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white accent-ring"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-zinc-800">
+                    <button type="button" onclick="closeLevelFormModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-zinc-300 bg-surface-800 hover:bg-zinc-700">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold text-white accent-bg hover:brightness-110 shadow-lg">Save Level</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Site Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="relative w-full max-w-lg bg-surface-900 border border-zinc-700 rounded-2xl shadow-2xl p-6 sm:p-8">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-black text-white">Site Settings</h3>
+                <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            
+            <form onsubmit="saveSiteSettings(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Website Title</label>
+                    <input type="text" id="setting-title" required class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white accent-ring">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Subtitle</label>
+                    <input type="text" id="setting-subtitle" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white accent-ring">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Footer Text</label>
+                    <input type="text" id="setting-footer" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white accent-ring">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-2">Primary Accent Color</label>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <input type="color" id="setting-accent" class="w-10 h-10 rounded-lg bg-transparent border border-zinc-700 cursor-pointer">
+                        <button type="button" onclick="setAccentPreset('#a855f7')" class="w-7 h-7 rounded-full bg-[#a855f7] border-2 border-white/20 hover:scale-110 transition-transform" title="Purple"></button>
+                        <button type="button" onclick="setAccentPreset('#06b6d4')" class="w-7 h-7 rounded-full bg-[#06b6d4] border-2 border-white/20 hover:scale-110 transition-transform" title="Cyan"></button>
+                        <button type="button" onclick="setAccentPreset('#f43f5e')" class="w-7 h-7 rounded-full bg-[#f43f5e] border-2 border-white/20 hover:scale-110 transition-transform" title="Crimson"></button>
+                        <button type="button" onclick="setAccentPreset('#10b981')" class="w-7 h-7 rounded-full bg-[#10b981] border-2 border-white/20 hover:scale-110 transition-transform" title="Emerald"></button>
+                        <button type="button" onclick="setAccentPreset('#f59e0b')" class="w-7 h-7 rounded-full bg-[#f59e0b] border-2 border-white/20 hover:scale-110 transition-transform" title="Amber"></button>
+                        <button type="button" onclick="setAccentPreset('#3b82f6')" class="w-7 h-7 rounded-full bg-[#3b82f6] border-2 border-white/20 hover:scale-110 transition-transform" title="Blue"></button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-zinc-800">
+                    <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-zinc-300 bg-surface-800 hover:bg-zinc-700">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold text-white accent-bg hover:brightness-110 shadow-lg">Apply Settings</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. Custom Confirmation Modal (No native confirm/alert!) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-surface-900 border border-zinc-700 rounded-2xl p-6 shadow-2xl">
+            <h3 id="confirm-title" class="text-lg font-bold text-white mb-2">Confirm Action</h3>
+            <p id="confirm-message" class="text-sm text-zinc-400 mb-6">Are you sure you want to proceed?</p>
+            <div class="flex justify-end gap-3">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-surface-800 text-zinc-300 hover:bg-zinc-700">Cancel</button>
+                <button id="confirm-action-btn" class="px-4 py-2 rounded-xl text-sm font-bold bg-red-600 text-white hover:bg-red-500">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Edit Mode Password Modal -->
+    <div id="password-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-surface-900 border border-zinc-700 rounded-2xl p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-white">Enter Edit Mode Password</h3>
+                <button type="button" onclick="closePasswordModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <p class="text-sm text-zinc-400 mb-4">Enter the admin password to unlock Edit Mode.</p>
+            <form onsubmit="submitEditPassword(event)" class="space-y-4">
+                <div>
+                    <input type="password" id="edit-password-input" autocomplete="off" placeholder="Password" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-zinc-800 text-sm text-white accent-ring">
+                    <p id="edit-password-error" class="hidden text-xs text-red-400 mt-1.5 font-medium">Incorrect password. Please try again.</p>
+                </div>
+                <div class="flex justify-end gap-3">
+                    <button type="button" onclick="closePasswordModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-surface-800 text-zinc-300 hover:bg-zinc-700">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-bold text-white accent-bg hover:brightness-110">Unlock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        const STORAGE_KEY = 'gd_school_demonlist_v2';
+
+        const DEMON_DIFFICULTIES = [
+            { id: 'Easy Demon', label: 'Easy Demon', short: 'Easy', badge: 'bg-sky-500/15 text-sky-300 border-sky-400/40', dot: 'bg-sky-400' },
+            { id: 'Medium Demon', label: 'Medium Demon', short: 'Medium', badge: 'bg-purple-500/15 text-purple-300 border-purple-400/40', dot: 'bg-purple-400' },
+            { id: 'Hard Demon', label: 'Hard Demon', short: 'Hard', badge: 'bg-rose-500/15 text-rose-300 border-rose-400/40', dot: 'bg-rose-400' },
+            { id: 'Insane Demon', label: 'Insane Demon', short: 'Insane', badge: 'bg-orange-500/15 text-orange-300 border-orange-400/40', dot: 'bg-orange-400' },
+            { id: 'Extreme Demon', label: 'Extreme Demon', short: 'Extreme', badge: 'bg-amber-500/15 text-amber-300 border-amber-400/40', dot: 'bg-amber-400' }
+        ];
+
+        function getDifficultyMeta(tier) {
+            return DEMON_DIFFICULTIES.find(d => d.id === tier) || {
+                id: tier || 'Demon',
+                label: tier || 'Demon',
+                short: tier || 'Demon',
+                badge: 'bg-zinc-800 text-zinc-300 border-zinc-600',
+                dot: 'bg-zinc-400'
+            };
+        }
+
+        // Blank-slate Default Template Data for a School Demonlist
+        const DEFAULT_DATA = {
+            settings: {
+                title: 'School Demonlist',
+                subtitle: 'Every demon completed in our school',
+                footer: 'School Demonlist Template • All data saved locally in your browser.',
+                accentColor: '#a855f7'
+            },
+            levels: []
+        };
+
+        // App State
+        let appData = loadData();
+        let isEditMode = false;
+        let isEditUnlocked = false;
+        let pendingOpenAddLevel = false;
+        const EDIT_MODE_PASSWORD = 'CanyonSpectralAL8.0EXLicejDemonlistAccess';
+        let currentTab = 'list';
+        let selectedDifficulty = 'ALL';
+        let draggedIndex = null;
+        let confirmCallback = null;
+
+        // Initialize on DOM Load
+        window.addEventListener('DOMContentLoaded', () => {
+            applySiteSettings();
+            renderDifficultyFilters();
+            renderDemonList();
+            renderLeaderboard();
+        });
+        function startAddingFirstLevel() {
+            if (!isEditMode) {
+                pendingOpenAddLevel = true;
+                toggleEditMode();
+                return;
+            }
+            openLevelFormModal();
+        }
+
+        function setDifficultyFilter(diff) {
+            selectedDifficulty = diff;
+            renderDifficultyFilters();
+            renderDemonList();
+        }
+
+        function renderDifficultyFilters() {
+            const container = document.getElementById('difficulty-filters');
+            if (!container) return;
+
+            const counts = { ALL: appData.levels.length };
+            DEMON_DIFFICULTIES.forEach(d => { counts[d.id] = 0; });
+            appData.levels.forEach(lvl => {
+                if (counts[lvl.tier] !== undefined) counts[lvl.tier]++;
+            });
+
+            const allBtn = `
+                <button onclick="setDifficultyFilter('ALL')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${selectedDifficulty === 'ALL' ? 'accent-bg text-white accent-border shadow-sm' : 'bg-surface-950 text-zinc-400 border-zinc-800 hover:text-white hover:border-zinc-700'}">
+                    All <span class="ml-1 font-mono opacity-80">${counts.ALL}</span>
+                </button>
+            `;
+
+            const diffBtns = DEMON_DIFFICULTIES.map(d => {
+                const active = selectedDifficulty === d.id;
+                return `
+                    <button onclick="setDifficultyFilter('${d.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${active ? d.badge + ' ring-1 ring-white/20' : 'bg-surface-950 text-zinc-400 border-zinc-800 hover:text-white hover:border-zinc-700'}">
+                        <span class="w-2 h-2 rounded-full ${d.dot}"></span>
+                        ${d.short}
+                        <span class="font-mono opacity-75">${counts[d.id]}</span>
+                    </button>
+                `;
+            }).join('');
+
+            container.innerHTML = allBtn + diffBtns;
+        }
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.levels) && parsed.settings) {
+                        return parsed;
+                    }
+                }
+            } catch (err) {
+                console.warn('Could not load saved list:', err);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (err) {
+                showToast('Failed to save locally', 'error');
+            }
+            if (typeof window.syncToCloud === 'function') {
+                window.syncToCloud(appData);
+            }
+        }
+
+        // ==================== POINTS CALCULATION ====================
+        const DIFFICULTY_MULTIPLIERS = {
+            'Easy Demon': 0.08,
+            'Medium Demon': 0.22,
+            'Hard Demon': 0.45,
+            'Insane Demon': 0.72,
+            'Extreme Demon': 1.0
+        };
+
+        function calculateLevelPoints(rank, customPoints, tier) {
+            if (customPoints !== null && customPoints !== undefined && customPoints !== '' && !isNaN(customPoints)) {
+                return Number(Number(customPoints).toFixed(2));
+            }
+            const basePts = 350 / Math.pow(rank * 0.14 + 0.86, 0.85);
+            const multiplier = DIFFICULTY_MULTIPLIERS[tier] ?? 1.0;
+            return Number(Math.max(1, basePts * multiplier).toFixed(2));
+        }
+
+        // ==================== THEME & SETTINGS ====================
+        function hexToRgba(hex, alpha) {
+            let c = hex.replace('#', '');
+            if (c.length === 3) c = c.split('').map(x => x + x).join('');
+            const num = parseInt(c, 16);
+            return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
+        }
+
+        function applySiteSettings() {
+            const s = appData.settings;
+            document.title = s.title || 'Custom Demon List';
+            document.getElementById('header-title').textContent = s.title || 'Custom Demon List';
+            document.getElementById('header-subtitle').textContent = s.subtitle || '';
+            document.getElementById('footer-text').textContent = s.footer || '';
+
+            const color = s.accentColor || '#a855f7';
+            document.documentElement.style.setProperty('--accent-color', color);
+            document.documentElement.style.setProperty('--accent-glow', hexToRgba(color, 0.28));
+        }
+
+        function openSettingsModal() {
+            document.getElementById('setting-title').value = appData.settings.title;
+            document.getElementById('setting-subtitle').value = appData.settings.subtitle;
+            document.getElementById('setting-footer').value = appData.settings.footer;
+            document.getElementById('setting-accent').value = appData.settings.accentColor;
+            showModal('settings-modal');
+        }
+
+        function closeSettingsModal() {
+            hideModal('settings-modal');
+        }
+
+        function setAccentPreset(color) {
+            document.getElementById('setting-accent').value = color;
+        }
+
+        function saveSiteSettings(e) {
+            e.preventDefault();
+            appData.settings.title = document.getElementById('setting-title').value.trim();
+            appData.settings.subtitle = document.getElementById('setting-subtitle').value.trim();
+            appData.settings.footer = document.getElementById('setting-footer').value.trim();
+            appData.settings.accentColor = document.getElementById('setting-accent').value;
+            saveData();
+            applySiteSettings();
+            closeSettingsModal();
+            showToast('Site settings updated!');
+        }
+
+        // ==================== TABS & EDIT MODE ====================
+        function switchTab(tab) {
+            currentTab = tab;
+            const listView = document.getElementById('view-list');
+            const lbView = document.getElementById('view-leaderboard');
+            const tabList = document.getElementById('tab-list');
+            const tabLb = document.getElementById('tab-leaderboard');
+
+            if (tab === 'list') {
+                listView.classList.remove('hidden');
+                lbView.classList.add('hidden');
+                tabList.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-white bg-zinc-800 shadow-sm';
+                tabLb.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-zinc-400 hover:text-white';
+                renderDemonList();
+            } else {
+                listView.classList.add('hidden');
+                lbView.classList.remove('hidden');
+                tabLb.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-white bg-zinc-800 shadow-sm';
+                tabList.className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-zinc-400 hover:text-white';
+                renderLeaderboard();
+            }
+        }
+
+        function toggleEditMode() {
+            if (!isEditMode && !isEditUnlocked) {
+                openPasswordModal();
+                return;
+            }
+
+            isEditMode = !isEditMode;
+            const toolbar = document.getElementById('edit-toolbar');
+            const hint = document.getElementById('edit-hint-banner');
+            const btn = document.getElementById('btn-toggle-edit');
+            const label = document.getElementById('edit-mode-label');
+
+            if (isEditMode) {
+                toolbar.classList.remove('hidden');
+                hint.classList.remove('hidden');
+                btn.className = 'flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold border transition-all cursor-pointer text-white accent-bg accent-border edit-mode-badge';
+                label.textContent = 'Done Editing';
+            } else {
+                isEditUnlocked = false;
+                toolbar.classList.add('hidden');
+                hint.classList.add('hidden');
+                btn.className = 'flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold border transition-all cursor-pointer bg-surface-900 border-zinc-700 text-zinc-200 hover:border-zinc-500';
+                label.textContent = 'Edit Mode';
+                showToast('Edit Mode locked.');
+            }
+            renderDemonList();
+        }
+
+        function openPasswordModal() {
+            const input = document.getElementById('edit-password-input');
+            const error = document.getElementById('edit-password-error');
+            input.value = '';
+            error.classList.add('hidden');
+            showModal('password-modal');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closePasswordModal() {
+            hideModal('password-modal');
+            pendingOpenAddLevel = false;
+        }
+
+        function submitEditPassword(e) {
+            e.preventDefault();
+            const input = document.getElementById('edit-password-input');
+            const error = document.getElementById('edit-password-error');
+
+            if (input.value === EDIT_MODE_PASSWORD) {
+                isEditUnlocked = true;
+                error.classList.add('hidden');
+                hideModal('password-modal');
+                toggleEditMode();
+                showToast('Edit Mode unlocked!');
+                if (pendingOpenAddLevel) {
+                    pendingOpenAddLevel = false;
+                    openLevelFormModal();
+                }
+            } else {
+                error.classList.remove('hidden');
+                input.select();
+            }
+        }
+
+        // ==================== RENDERING: DEMON LIST ====================
+        function getFallbackThumbnailSvg(title, rank) {
+            const safeTitle = (title || 'GD').substring(0, 2).toUpperCase();
+            return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+                <svg xmlns="http://www.w3.org/2000/svg" width="480" height="270" viewBox="0 0 480 270">
+                    <defs>
+                        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#18181b"/>
+                            <stop offset="100%" stop-color="#27272a"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="480" height="270" fill="url(#g)"/>
+                    <text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" fill="#3f3f46" font-family="sans-serif" font-weight="900" font-size="96">#${rank}</text>
+                    <text x="50%" y="78%" dominant-baseline="middle" text-anchor="middle" fill="#71717a" font-family="sans-serif" font-weight="700" font-size="22">${safeTitle} DEMON</text>
+                </svg>
+            `)}`;
+        }
+
+        function getRankBadgeColor(rank) {
+            if (rank === 1) return 'text-amber-400 border-amber-400/40 bg-amber-400/10';
+            if (rank === 2) return 'text-zinc-200 border-zinc-300/40 bg-zinc-300/10';
+            if (rank === 3) return 'text-orange-400 border-orange-400/40 bg-orange-400/10';
+            return 'text-zinc-300 border-zinc-700 bg-surface-950';
+        }
+
+        function renderDemonList() {
+            const container = document.getElementById('levels-container');
+            const emptyState = document.getElementById('empty-state');
+            const emptyTitle = document.getElementById('empty-state-title');
+            const emptyDesc = document.getElementById('empty-state-desc');
+            const emptyBtn = document.getElementById('empty-state-btn');
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+
+            document.getElementById('stat-total-levels').textContent = appData.levels.length;
+            renderDifficultyFilters();
+
+            const filtered = appData.levels
+                .map((lvl, index) => ({ ...lvl, rank: index + 1, realIndex: index }))
+                .filter(lvl => {
+                    const matchesTier = selectedDifficulty === 'ALL' || lvl.tier === selectedDifficulty;
+                    const matchesQuery = !query || 
+                        (lvl.name || '').toLowerCase().includes(query) ||
+                        (lvl.creator || '').toLowerCase().includes(query) ||
+                        (lvl.verifier || '').toLowerCase().includes(query) ||
+                        (lvl.gdId && lvl.gdId.toLowerCase().includes(query));
+                    return matchesTier && matchesQuery;
+                });
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                if (appData.levels.length === 0) {
+                    emptyTitle.textContent = 'Your School Demonlist is empty';
+                    emptyDesc.textContent = 'Add every Easy, Medium, Hard, Insane, and Extreme Demon completed in your school and rank them in any order.';
+                    emptyBtn.classList.remove('hidden');
+                } else {
+                    emptyTitle.textContent = 'No matching levels';
+                    emptyDesc.textContent = 'Try clearing your search query or switching the difficulty filter to All.';
+                    emptyBtn.classList.add('hidden');
+                }
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            container.innerHTML = filtered.map(lvl => {
+                const points = calculateLevelPoints(lvl.rank, lvl.customPoints, lvl.tier);
+                const fallbackImg = getFallbackThumbnailSvg(lvl.name, lvl.rank);
+                const thumbSrc = lvl.thumbnail ? escapeHtml(lvl.thumbnail) : fallbackImg;
+                const rankBadgeClass = getRankBadgeColor(lvl.rank);
+                const diffMeta = getDifficultyMeta(lvl.tier);
+
+                const editControls = isEditMode ? `
+                    <div class="mt-4 pt-3 border-t border-zinc-800/80 flex flex-wrap items-center gap-2" onclick="event.stopPropagation()">
+                        <button onclick="moveLevel(${lvl.realIndex}, ${lvl.realIndex - 1})" ${lvl.realIndex === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg bg-surface-800 border border-zinc-700 text-zinc-300 hover:bg-zinc-700 disabled:opacity-30 disabled:cursor-not-allowed" title="Move Up">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+                        </button>
+                        <button onclick="moveLevel(${lvl.realIndex}, ${lvl.realIndex + 1})" ${lvl.realIndex === appData.levels.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg bg-surface-800 border border-zinc-700 text-zinc-300 hover:bg-zinc-700 disabled:opacity-30 disabled:cursor-not-allowed" title="Move Down">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <!-- Direct Rank Move Input -->
+                        <div class="flex items-center gap-1.5 text-xs text-zinc-400">
+                            <span>Rank #:</span>
+                            <input 
+                                type="number" 
+                                min="1" 
+                                max="${appData.levels.length}" 
+                                value="${lvl.rank}" 
+                                onchange="moveLevelToRank(${lvl.realIndex}, this.value)"
+                                class="w-14 px-2 py-1 rounded-lg bg-surface-950 border border-zinc-700 text-white font-mono text-center text-xs accent-ring"
+                            >
+                        </div>
+
+                        <div class="flex-1"></div>
+
+                        <button onclick="openLevelFormModal('${lvl.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-800 text-zinc-200 border border-zinc-700 hover:bg-zinc-700 transition-all">
+                            Edit Level
+                        </button>
+                        <button onclick="confirmDeleteLevel('${lvl.id}', '${escapeHtml(lvl.name).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 transition-all">
+                            Delete
+                        </button>
+                    </div>
+                ` : '';
+
+                return `
+                    <article 
+                        class="level-card group relative bg-surface-900/90 border border-zinc-800 rounded-2xl overflow-hidden cursor-pointer"
+                        draggable="${isEditMode && !query && selectedDifficulty === 'ALL'}"
+                        ondragstart="handleDragStart(event, ${lvl.realIndex})"
+                        ondragover="handleDragOver(event)"
+                        ondragleave="handleDragLeave(event)"
+                        ondrop="handleDrop(event, ${lvl.realIndex})"
+                        ondragend="handleDragEnd(event)"
+                        onclick="openDetailModal('${lvl.id}')"
+                    >
+                        <div class="flex flex-col sm:flex-row">
+                            <!-- Thumbnail -->
+                            <div class="relative w-full sm:w-64 md:w-72 h-44 sm:h-auto shrink-0 bg-surface-950 overflow-hidden">
+                                <img 
+                                    src="${thumbSrc}" 
+                                    alt="${escapeHtml(lvl.name)}"
+                                    onerror="this.onerror=null; this.src='${fallbackImg}';"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                >
+                                <!-- Rank Badge Overlay on Mobile -->
+                                <div class="sm:hidden absolute top-3 left-3 px-3 py-1 rounded-xl font-mono font-black text-base border backdrop-blur-md ${rankBadgeClass}">
+                                    #${lvl.rank}
+                                </div>
+                                <!-- Difficulty Badge -->
+                                <div class="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider border backdrop-blur-md bg-black/75 ${diffMeta.badge}">
+                                    <span class="w-1.5 h-1.5 rounded-full ${diffMeta.dot}"></span>
+                                    ${escapeHtml(lvl.tier)}
+                                </div>
+                            </div>
+
+                            <!-- Info Body -->
+                            <div class="flex-1 p-4 sm:p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-start justify-between gap-4">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <!-- Desktop Rank Badge -->
+                                            <span class="hidden sm:inline-flex items-center justify-center px-3 py-1.5 rounded-xl font-mono font-black text-lg border shrink-0 ${rankBadgeClass}">
+                                                #${lvl.rank}
+                                            </span>
+                                            <div class="min-w-0">
+                                                <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight truncate group-hover:accent-text transition-colors">
+                                                    ${escapeHtml(lvl.name)}
+                                                </h2>
+                                                <p class="text-sm text-zinc-400 truncate">
+                                                    by <span class="text-zinc-200 font-semibold">${escapeHtml(lvl.creator || 'Unknown')}</span>
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <!-- Points -->
+                                        <div class="text-right shrink-0">
+                                            <div class="text-lg sm:text-xl font-mono font-black accent-text leading-none">
+                                                ${points}
+                                            </div>
+                                            <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold mt-1">
+                                                points
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Metadata Row -->
+                                    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4 text-xs text-zinc-400">
+                                        <div class="flex items-center gap-1.5">
+                                            <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                            <span>First Victor: <strong class="text-zinc-200">${escapeHtml(lvl.verifier || 'Unassigned')}</strong></span>
+                                        </div>
+                                        ${lvl.gdId ? `
+                                        <div class="flex items-center gap-1.5 font-mono">
+                                            <span class="text-zinc-500">ID:</span>
+                                            <span class="text-zinc-300">${escapeHtml(lvl.gdId)}</span>
+                                        </div>` : ''}
+                                        <div class="flex items-center gap-1.5">
+                                            <svg class="w-3.5 h-3.5 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                            <span>${(lvl.records || []).length} record${(lvl.records || []).length === 1 ? '' : 's'}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                ${editControls}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // ==================== DRAG & DROP REORDERING ====================
+        function handleDragStart(e, index) {
+            if (!isEditMode) return;
+            draggedIndex = index;
+            e.currentTarget.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragOver(e) {
+            if (!isEditMode) return;
+            e.preventDefault();
+            e.currentTarget.classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+
+        function handleDrop(e, targetIndex) {
+            if (!isEditMode || draggedIndex === null) return;
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            if (draggedIndex !== targetIndex) {
+                moveLevel(draggedIndex, targetIndex);
+            }
+            draggedIndex = null;
+        }
+
+        function handleDragEnd(e) {
+            e.currentTarget.classList.remove('dragging');
+            document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+        }
+
+        function moveLevel(fromIndex, toIndex) {
+            if (toIndex < 0 || toIndex >= appData.levels.length || fromIndex === toIndex) return;
+            const [moved] = appData.levels.splice(fromIndex, 1);
+            appData.levels.splice(toIndex, 0, moved);
+            saveData();
+            renderDemonList();
+            renderLeaderboard();
+            showToast(`Moved "${moved.name}" to #${toIndex + 1}`);
+        }
+
+        function moveLevelToRank(fromIndex, newRankValue) {
+            const rankNum = parseInt(newRankValue, 10);
+            if (isNaN(rankNum)) return;
+            const clampedIndex = Math.max(0, Math.min(appData.levels.length - 1, rankNum - 1));
+            moveLevel(fromIndex, clampedIndex);
+        }
+
+        // ==================== LEVEL DETAIL MODAL & RECORDS ====================
+        function getYouTubeVideoId(url) {
+            if (!url) return null;
+            const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            return match ? match[1] : null;
+        }
+
+        function openDetailModal(levelId) {
+            const index = appData.levels.findIndex(l => l.id === levelId);
+            if (index === -1) return;
+            const lvl = appData.levels[index];
+            const rank = index + 1;
+            const points = calculateLevelPoints(rank, lvl.customPoints, lvl.tier);
+            const ytId = getYouTubeVideoId(lvl.videoUrl);
+            const records = lvl.records || [];
+
+            const videoSection = ytId ? `
+                <a href="${escapeHtml(lvl.videoUrl)}" target="_blank" rel="noopener noreferrer" class="group relative block w-full aspect-video mb-6 rounded-xl overflow-hidden border border-zinc-800 bg-black">
+                    <img
+                        src="https://img.youtube.com/vi/${ytId}/maxresdefault.jpg"
+                        onerror="this.onerror=null; this.src='https://img.youtube.com/vi/${ytId}/hqdefault.jpg';"
+                        alt="${escapeHtml(lvl.name)} video preview"
+                        class="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-300"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex flex-col items-center justify-center">
+                        <div class="w-16 h-11 rounded-xl bg-red-600 group-hover:bg-red-500 flex items-center justify-center shadow-2xl transition-transform group-hover:scale-110">
+                            <svg class="w-7 h-7 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+                                <polygon points="5 3 19 12 5 21 5 3"/>
+                            </svg>
+                        </div>
+                        <span class="mt-3 px-3 py-1 rounded-full bg-black/70 backdrop-blur-sm border border-white/10 text-xs font-bold text-white">
+                            Watch on YouTube &rarr;
+                        </span>
+                    </div>
+                </a>
+            ` : (lvl.videoUrl ? `
+                <a href="${escapeHtml(lvl.videoUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 mb-6 px-4 py-2 rounded-xl bg-surface-800 border border-zinc-700 text-sm text-white hover:bg-zinc-700">
+                    Watch Verification Video &rarr;
+                </a>
+            ` : '');
+
+            const recordsHtml = records.length > 0 ? records.map((rec, rIdx) => `
+                <tr class="border-b border-zinc-800/60 last:border-0">
+                    <td class="py-2.5 px-3 font-semibold text-white">${escapeHtml(rec.player)}</td>
+                    <td class="py-2.5 px-3 font-mono text-zinc-300">${rec.progress}%</td>
+                    <td class="py-2.5 px-3 text-right">
+                        ${rec.videoUrl ? `<a href="${escapeHtml(rec.videoUrl)}" target="_blank" rel="noopener" class="text-xs accent-text hover:underline font-semibold">Video</a>` : '<span class="text-xs text-zinc-600">—</span>'}
+                        ${isEditMode ? `<button onclick="deleteRecord('${lvl.id}', ${rIdx})" class="ml-3 text-xs text-red-400 hover:text-red-300 font-semibold">Remove</button>` : ''}
+                    </td>
+                </tr>
+            `).join('') : `
+                <tr><td colspan="3" class="py-6 text-center text-sm text-zinc-500">No records submitted yet.</td></tr>
+            `;
+
+            const addRecordForm = isEditMode ? `
+                <form onsubmit="addRecord(event, '${lvl.id}')" class="mt-4 p-4 rounded-xl bg-surface-950 border border-zinc-800 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                    <div class="sm:col-span-4">
+                        <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Player Name *</label>
+                        <input type="text" id="rec-player" required placeholder="e.g., Doggie" class="w-full px-3 py-2 rounded-lg bg-surface-900 border border-zinc-700 text-sm text-white accent-ring">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Progress %</label>
+                        <input type="number" id="rec-progress" min="1" max="100" value="100" required class="w-full px-3 py-2 rounded-lg bg-surface-900 border border-zinc-700 text-sm text-white font-mono accent-ring">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Video URL</label>
+                        <input type="url" id="rec-video" placeholder="https://..." class="w-full px-3 py-2 rounded-lg bg-surface-900 border border-zinc-700 text-sm text-white accent-ring">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <button type="submit" class="w-full py-2 rounded-lg text-xs font-bold text-white accent-bg hover:brightness-110">Add</button>
+                    </div>
+                </form>
+            ` : '';
+
+            document.getElementById('detail-modal-content').innerHTML = `
+                <div class="flex flex-wrap items-center gap-3 mb-2">
+                    <span class="px-3 py-1 rounded-xl font-mono font-black text-base border ${getRankBadgeColor(rank)}">#${rank}</span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider border ${getDifficultyMeta(lvl.tier).badge}">
+                        <span class="w-2 h-2 rounded-full ${getDifficultyMeta(lvl.tier).dot}"></span>
+                        ${escapeHtml(lvl.tier)}
+                    </span>
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight">${escapeHtml(lvl.name)}</h2>
+                <p class="text-sm text-zinc-400 mt-1 mb-6">
+                    Published by <strong class="text-zinc-200">${escapeHtml(lvl.creator || 'Unknown')}</strong> • First Victor: <strong class="text-emerald-400">${escapeHtml(lvl.verifier || 'Unassigned')}</strong>
+                </p>
+
+                ${videoSection}
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                    <div class="p-3.5 rounded-xl bg-surface-950 border border-zinc-800">
+                        <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Points</div>
+                        <div class="text-xl font-mono font-black accent-text mt-0.5">${points}</div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-surface-950 border border-zinc-800">
+                        <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Level ID</div>
+                        <div class="flex items-center justify-between gap-2 mt-0.5">
+                            <span class="text-base font-mono font-bold text-white truncate">${lvl.gdId ? escapeHtml(lvl.gdId) : 'N/A'}</span>
+                            ${lvl.gdId ? `<button onclick="copyToClipboard('${escapeHtml(lvl.gdId)}')" class="p-1 rounded bg-surface-800 text-zinc-300 hover:text-white" title="Copy ID"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>` : ''}
+                        </div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-surface-950 border border-zinc-800">
+                        <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Verifier</div>
+                        <div class="text-base font-bold text-white truncate mt-0.5">${escapeHtml(lvl.verifier)}</div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-surface-950 border border-zinc-800">
+                        <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">Records</div>
+                        <div class="text-xl font-mono font-black text-white mt-0.5">${records.length}</div>
+                    </div>
+                </div>
+
+                ${lvl.description ? `
+                    <div class="mb-6">
+                        <h4 class="text-xs uppercase tracking-wider text-zinc-500 font-bold mb-2">About this Level</h4>
+                        <p class="text-sm text-zinc-300 leading-relaxed bg-surface-950/60 p-4 rounded-xl border border-zinc-800/80">${escapeHtml(lvl.description)}</p>
+                    </div>
+                ` : ''}
+
+                <!-- Records / Victors Table -->
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-sm uppercase tracking-wider text-zinc-300 font-bold">Records & Victors</h4>
+                        ${!isEditMode ? '<span class="text-xs text-zinc-500">Enable Edit Mode to add records</span>' : ''}
+                    </div>
+                    <div class="rounded-xl border border-zinc-800 bg-surface-950/50 overflow-hidden">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-surface-950 text-xs uppercase tracking-wider text-zinc-500 border-b border-zinc-800">
+                                <tr>
+                                    <th class="py-2.5 px-3 font-semibold">Player</th>
+                                    <th class="py-2.5 px-3 font-semibold">Progress</th>
+                                    <th class="py-2.5 px-3 font-semibold text-right">Proof</th>
+                                </tr>
+                            </thead>
+                            <tbody>${recordsHtml}</tbody>
+                        </table>
+                    </div>
+                    ${addRecordForm}
+                </div>
+            `;
+
+            showModal('detail-modal');
+        }
+
+        function closeDetailModal() {
+            hideModal('detail-modal');
+        }
+
+        function addRecord(e, levelId) {
+            e.preventDefault();
+            const lvl = appData.levels.find(l => l.id === levelId);
+            if (!lvl) return;
+            if (!lvl.records) lvl.records = [];
+
+            const player = document.getElementById('rec-player').value.trim();
+            const progress = Math.max(1, Math.min(100, parseInt(document.getElementById('rec-progress').value, 10) || 100));
+            const videoUrl = document.getElementById('rec-video').value.trim();
+
+            lvl.records.push({ player, progress, videoUrl });
+            saveData();
+            openDetailModal(levelId);
+            renderDemonList();
+            renderLeaderboard();
+            showToast(`Added record for ${player} (${progress}%)`);
+        }
+
+        function deleteRecord(levelId, recordIndex) {
+            const lvl = appData.levels.find(l => l.id === levelId);
+            if (!lvl || !lvl.records) return;
+            lvl.records.splice(recordIndex, 1);
+            saveData();
+            openDetailModal(levelId);
+            renderDemonList();
+            renderLeaderboard();
+            showToast('Record removed');
+        }
+
+        // ==================== ADD / EDIT / DELETE LEVELS ====================
+        function openLevelFormModal(levelId = null) {
+            const titleEl = document.getElementById('level-form-title');
+            const internalIdEl = document.getElementById('form-level-id-internal');
+
+            if (levelId) {
+                const idx = appData.levels.findIndex(l => l.id === levelId);
+                if (idx === -1) return;
+                const lvl = appData.levels[idx];
+                titleEl.textContent = `Edit Level: ${lvl.name}`;
+                internalIdEl.value = lvl.id;
+                document.getElementById('form-name').value = lvl.name;
+                document.getElementById('form-rank').value = idx + 1;
+                document.getElementById('form-creator').value = lvl.creator;
+                document.getElementById('form-verifier').value = lvl.verifier;
+                document.getElementById('form-gd-id').value = lvl.gdId || '';
+                document.getElementById('form-tier').value = lvl.tier || 'Main List';
+                document.getElementById('form-points').value = lvl.customPoints ?? '';
+                document.getElementById('form-thumbnail').value = lvl.thumbnail || '';
+                document.getElementById('form-video').value = lvl.videoUrl || '';
+                document.getElementById('form-description').value = lvl.description || '';
+            } else {
+                titleEl.textContent = 'Add New Level';
+                internalIdEl.value = '';
+                document.getElementById('level-form').reset();
+                document.getElementById('form-rank').value = appData.levels.length + 1;
+                document.getElementById('form-tier').value = 'Easy Demon';
+            }
+
+            showModal('level-form-modal');
+        }
+
+        function closeLevelFormModal() {
+            hideModal('level-form-modal');
+        }
+
+        function saveLevelForm(e) {
+            e.preventDefault();
+            const internalId = document.getElementById('form-level-id-internal').value;
+            const targetRankRaw = parseInt(document.getElementById('form-rank').value, 10);
+            const customPointsRaw = document.getElementById('form-points').value.trim();
+
+            const payload = {
+                name: document.getElementById('form-name').value.trim(),
+                creator: document.getElementById('form-creator').value.trim(),
+                verifier: document.getElementById('form-verifier').value.trim(),
+                gdId: document.getElementById('form-gd-id').value.trim(),
+                tier: document.getElementById('form-tier').value,
+                customPoints: customPointsRaw === '' ? null : Number(customPointsRaw),
+                thumbnail: document.getElementById('form-thumbnail').value.trim(),
+                videoUrl: document.getElementById('form-video').value.trim(),
+                description: document.getElementById('form-description').value.trim(),
+            };
+
+            if (internalId) {
+                const oldIdx = appData.levels.findIndex(l => l.id === internalId);
+                if (oldIdx !== -1) {
+                    const updated = { ...appData.levels[oldIdx], ...payload };
+                    appData.levels.splice(oldIdx, 1);
+                    const newIdx = isNaN(targetRankRaw) ? oldIdx : Math.max(0, Math.min(appData.levels.length, targetRankRaw - 1));
+                    appData.levels.splice(newIdx, 0, updated);
+                    showToast(`Updated "${updated.name}" at #${newIdx + 1}`);
+                }
+            } else {
+                const newLevel = {
+                    id: 'lvl-' + Date.now(),
+                    ...payload,
+                    records: []
+                };
+                const insertIdx = isNaN(targetRankRaw) ? appData.levels.length : Math.max(0, Math.min(appData.levels.length, targetRankRaw - 1));
+                appData.levels.splice(insertIdx, 0, newLevel);
+                showToast(`Added "${newLevel.name}" at #${insertIdx + 1}`);
+            }
+
+            saveData();
+            closeLevelFormModal();
+            renderDemonList();
+            renderLeaderboard();
+        }
+
+        function confirmDeleteLevel(levelId, name) {
+            openConfirmModal(
+                'Delete Level',
+                `Are you sure you want to remove "${name}" from your demon list? This cannot be undone.`,
+                () => {
+                    appData.levels = appData.levels.filter(l => l.id !== levelId);
+                    saveData();
+                    renderDemonList();
+                    renderLeaderboard();
+                    showToast(`Deleted "${name}"`);
+                }
+            );
+        }
+
+        // ==================== LEADERBOARD CALCULATION ====================
+        function renderLeaderboard() {
+            const stats = new Map();
+
+            const ensurePlayer = (name) => {
+                const key = name.trim().toLowerCase();
+                if (!stats.has(key)) {
+                    stats.set(key, { name: name.trim(), points: 0, verified: 0, beaten: 0, hardestRank: Infinity, hardestName: '—', hardestTier: '' });
+                }
+                return stats.get(key);
+            };
+
+            appData.levels.forEach((lvl, index) => {
+                const rank = index + 1;
+                const pts = calculateLevelPoints(rank, lvl.customPoints, lvl.tier);
+
+                // Credit Verifier / First Victor
+                if (lvl.verifier) {
+                    const p = ensurePlayer(lvl.verifier);
+                    p.points += pts;
+                    p.verified += 1;
+                    if (rank < p.hardestRank) {
+                        p.hardestRank = rank;
+                        p.hardestName = lvl.name;
+                        p.hardestTier = lvl.tier;
+                    }
+                }
+
+                // Credit 100% Victors (avoid double-counting if verifier is also listed as a record)
+                (lvl.records || []).forEach(rec => {
+                    if (rec.progress >= 100 && rec.player) {
+                        if (lvl.verifier && rec.player.trim().toLowerCase() === lvl.verifier.trim().toLowerCase()) return;
+                        const p = ensurePlayer(rec.player);
+                        p.points += pts;
+                        p.beaten += 1;
+                        if (rank < p.hardestRank) {
+                            p.hardestRank = rank;
+                            p.hardestName = lvl.name;
+                            p.hardestTier = lvl.tier;
+                        }
+                    }
+                });
+            });
+
+            const ranked = Array.from(stats.values()).sort((a, b) => b.points - a.points);
+            document.getElementById('stat-total-players').textContent = ranked.length;
+
+            const tbody = document.getElementById('leaderboard-body');
+            if (ranked.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-zinc-500">No player stats yet. Add levels and first victors to populate the leaderboard!</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = ranked.map((p, idx) => {
+                const meta = getDifficultyMeta(p.hardestTier);
+                return `
+                <tr class="hover:bg-surface-800/40 transition-colors">
+                    <td class="py-3.5 px-4 font-mono font-bold ${idx === 0 ? 'text-amber-400' : idx === 1 ? 'text-zinc-200' : idx === 2 ? 'text-orange-400' : 'text-zinc-500'}">#${idx + 1}</td>
+                    <td class="py-3.5 px-4 font-bold text-white">${escapeHtml(p.name)}</td>
+                    <td class="py-3.5 px-4 text-right font-mono font-black accent-text">${p.points.toFixed(2)}</td>
+                    <td class="py-3.5 px-4 text-center text-emerald-400 font-mono">${p.verified}</td>
+                    <td class="py-3.5 px-4 text-center text-zinc-300 font-mono">${p.beaten}</td>
+                    <td class="py-3.5 px-4 text-zinc-300">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span>${escapeHtml(p.hardestName)}</span>
+                            ${p.hardestTier ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border ${meta.badge}">${escapeHtml(meta.short)}</span>` : ''}
+                        </div>
+                    </td>
+                </tr>
+            `;
+            }).join('');
+        }
+
+        // ==================== EXPORT / IMPORT / RESET ====================
+        function exportDataJSON() {
+            const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${(appData.settings.title || 'demonlist').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Exported demon list JSON!');
+        }
+
+        function importDataJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                try {
+                    const parsed = JSON.parse(event.target.result);
+                    if (!parsed || !Array.isArray(parsed.levels)) {
+                        throw new Error('Invalid JSON structure');
+                    }
+                    const validTiers = DEMON_DIFFICULTIES.map(d => d.id);
+                    appData = {
+                        settings: {
+                            ...DEFAULT_DATA.settings,
+                            ...(parsed.settings || {})
+                        },
+                        levels: parsed.levels.map((lvl, idx) => ({
+                            id: lvl.id || ('lvl-' + Date.now() + '-' + idx),
+                            name: lvl.name || 'Untitled Level',
+                            creator: lvl.creator || '',
+                            verifier: lvl.verifier || '',
+                            gdId: lvl.gdId || '',
+                            tier: validTiers.includes(lvl.tier) ? lvl.tier : 'Easy Demon',
+                            customPoints: lvl.customPoints ?? null,
+                            thumbnail: lvl.thumbnail || '',
+                            videoUrl: lvl.videoUrl || '',
+                            description: lvl.description || '',
+                            records: Array.isArray(lvl.records) ? lvl.records : []
+                        }))
+                    };
+                    saveData();
+                    applySiteSettings();
+                    renderDemonList();
+                    renderLeaderboard();
+                    showToast('Successfully imported demon list!');
+                } catch (err) {
+                    showToast('Invalid JSON file format', 'error');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        function openConfirmResetModal() {
+            openConfirmModal(
+                'Clear All Levels',
+                'This will erase all levels, placements, records, and reset the site title and settings back to a blank School Demonlist.',
+                () => {
+                    appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                    selectedDifficulty = 'ALL';
+                    saveData();
+                    applySiteSettings();
+                    renderDemonList();
+                    renderLeaderboard();
+                    showToast('Cleared all levels!');
+                }
+            );
+        }
+
+        // ==================== UTILITIES ====================
+        function showModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+        function hideModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            confirmCallback = onConfirm;
+            document.getElementById('confirm-action-btn').onclick = () => {
+                if (confirmCallback) confirmCallback();
+                closeConfirmModal();
+            };
+            showModal('confirm-modal');
+        }
+        function closeConfirmModal() {
+            hideModal('confirm-modal');
+            confirmCallback = null;
+        }
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Copied ID: ${text}`);
+            } catch {
+                showToast('Failed to copy ID', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colorClass = type === 'error' ? 'bg-red-600 text-white' : 'bg-zinc-900 border border-zinc-700 text-white';
+            toast.className = `px-4 py-2.5 rounded-xl text-sm font-semibold shadow-2xl transition-all duration-300 translate-y-2 opacity-0 ${colorClass}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Expose state hooks for Firebase real-time sync module
+        window.applyCloudData = function(cloudData) {
+            if (!cloudData || !Array.isArray(cloudData.levels)) return;
+            appData = {
+                settings: { ...DEFAULT_DATA.settings, ...(cloudData.settings || {}) },
+                levels: cloudData.levels
+            };
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (_) {}
+            applySiteSettings();
+            renderDemonList();
+            renderLeaderboard();
+        };
+        window.getLocalAppData = function() {
+            return appData;
+        };
+    </script>
+
+    <!-- ==================== FIREBASE CLOUD SYNC ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const badge = document.getElementById('cloud-status-badge');
+        const dot = document.getElementById('cloud-status-dot');
+        const text = document.getElementById('cloud-status-text');
+
+        function setCloudStatus(mode, label) {
+            if (!badge || !dot || !text) return;
+            text.textContent = label;
+            if (mode === 'live') {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+            } else if (mode === 'saving') {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-sky-500/15 text-sky-400 border-sky-500/30';
+                dot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-pulse';
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-zinc-800/80 text-zinc-400 border-zinc-700';
+                dot.className = 'w-2 h-2 rounded-full bg-zinc-500';
+            }
+        }
+
+        // Replace this fallback object with your own Firebase project config when hosting externally
+        const externalFirebaseConfig = null;
+        /*
+        const externalFirebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+        */
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'school-demonlist';
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : externalFirebaseConfig;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let docRef = null;
+        let isApplyingRemote = false;
+
+        async function initFirebase() {
+            if (!firebaseConfig) {
+                setCloudStatus('local', 'Local Only');
+                return;
+            }
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                if (!currentUser) {
+                    setCloudStatus('local', 'Auth Failed');
+                    return;
+                }
+
+                docRef = doc(db, 'artifacts', appId, 'public', 'data', 'demonlist', 'main');
+
+                onSnapshot(docRef, (snapshot) => {
+                    setCloudStatus('live', 'Cloud Live');
+                    if (snapshot.exists()) {
+                        const data = snapshot.data();
+                        isApplyingRemote = true;
+                        if (typeof window.applyCloudData === 'function') {
+                            window.applyCloudData(data);
+                        }
+                        isApplyingRemote = false;
+                    } else if (typeof window.getLocalAppData === 'function') {
+                        // Seed the cloud document once if it does not exist yet
+                        window.syncToCloud(window.getLocalAppData());
+                    }
+                }, (error) => {
+                    console.error('Firestore snapshot error:', error);
+                    setCloudStatus('local', 'Cloud Error');
+                });
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                setCloudStatus('local', 'Local Only');
+            }
+        }
+
+        window.syncToCloud = async function(data) {
+            if (!currentUser || !docRef || isApplyingRemote) return;
+            try {
+                setCloudStatus('saving', 'Syncing...');
+                await setDoc(docRef, {
+                    settings: data.settings,
+                    levels: data.levels,
+                    updatedAt: Date.now()
+                });
+                setCloudStatus('live', 'Cloud Live');
+            } catch (err) {
+                console.error('Cloud save failed:', err);
+                setCloudStatus('local', 'Sync Error');
+                if (typeof showToast === 'function') {
+                    showToast('Failed to sync changes to cloud', 'error');
+                }
+            }
+        };
+
+        initFirebase();
+    </script>
+</body>
+</html>
